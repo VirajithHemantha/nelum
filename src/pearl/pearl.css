@@ -63,14 +63,27 @@
 .pr-scroll img { width: 1.15rem; height: auto; transform: scaleY(-1); }
 
 /* The lotus grows beneath the names; it never sits behind the words */
-.pr-hero { position: relative; height: 100vh; height: 100svh; min-height: 34rem; overflow: hidden; display: flex; flex-direction: column; align-items: center; }
+/* --u is the width the picture is drawn at; type is sized from it and from the screen height */
+.pr-hero { --u: 100vw; position: relative; height: 100vh; height: 100svh; min-height: 34rem; overflow: hidden; background: #fdeddf; }
 .intro-lock .pr-hero { min-height: 0; }
-.pr-names { padding-top: max(3.2rem, 8svh); }
-.pr-names > p { font-size: 1.375rem; }
-.pr-names h1 { font: 400 min(21vw, 12svh) / 0.98 var(--serif); letter-spacing: -0.035em; display: grid; margin: 0.6rem 0 0.9rem; }
-.pr-names h1 i { font: italic 500 0.6em / 1.05 var(--accent); color: var(--pink); }
-.pr-hero .pr-bloom { flex: 1; min-height: 0; width: auto; max-width: 92vw; object-fit: contain; object-position: center bottom; margin: 0.6rem 0 -2.6rem 6vw; -webkit-mask-image: linear-gradient(#000 74%, transparent 94%); mask-image: linear-gradient(#000 74%, transparent 94%); }
-.pr-scroll { position: relative; margin-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+.pr-arch { position: absolute; top: 0; left: 0; width: 100%; height: auto; max-width: none; }
+.pr-leaf, .pr-pond.right { display: none; }
+.pr-pond { position: absolute; bottom: 0; left: 0; width: var(--u); }
+.pr-pond img:not(.pr-still-bird) { width: 100%; height: auto; }
+.pr-hero::after { pointer-events: none; }
+.pr-hero::after { content: ""; position: absolute; inset: auto 0 0; height: 2.6rem; background: linear-gradient(#fffaf300, #fffaf3); }
+/* a still bird on the bud, only for guests who prefer less motion */
+.pr-still-bird { display: none; position: absolute; width: 13.5%; height: auto; left: 16%; top: 32.8%; transform: translate(-56%, -65%) scaleX(-1); }
+.pr-names { position: absolute; inset-inline: 0; top: calc(var(--u) * 0.262); text-align: center; color: #17402b; --h: min(23vw, (100svh - 1.04 * var(--u)) / 4.15); }
+.pr-names > p { font-size: max(1rem, var(--h) * 0.255); line-height: 1.2; }
+.pr-names h1 { font: 400 var(--h) / 0.98 var(--serif); letter-spacing: -0.03em; display: grid; margin: 0.16em 0 0; }
+.pr-names h1 i { display: flex; justify-content: center; align-items: center; gap: 0.12em; font: italic 500 0.62em / 0.95 var(--accent); color: #e2688f; }
+.pr-names svg { fill: none; stroke: #c9962f; stroke-width: 2.4; stroke-linecap: round; overflow: visible; }
+.pr-names h1 svg { width: 1.45em; height: auto; }
+.pr-names h1 svg:last-child { transform: scaleX(-1); }
+.pr-rule { width: calc(var(--h) * 2.6); height: auto; margin: calc(var(--h) * 0.2) auto calc(var(--h) * 0.1); }
+.pr-hero .pr-scroll img { width: 0.95rem; }
+.pr-hero .pr-scroll { position: absolute; z-index: 1; flex-direction: row; gap: 0.5rem; left: 50%; translate: -50%; bottom: max(1rem, env(safe-area-inset-bottom)); color: #fff; text-shadow: 0 0 0.5rem #14291d, 0 1px 0.2rem #14291d; }
 .pr-hero > * { transition: opacity 1.5s ease 0.15s; }
 
 /* The invitation beside a climbing lotus */
@@ -155,17 +168,18 @@
   .fl.pr .fl-stem li { gap: 1.6rem; min-height: 7rem; }
   .fl.pr .fl-stem h3 { font-size: 1.7rem; }
 }
-@media (min-aspect-ratio: 1/1) {
-  .pr-hero { min-height: 20rem; display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; padding-inline: 6vw; }
-  .pr-names { padding: 0; }
-  .pr-names h1 { font-size: min(9vw, 22svh); }
-  .pr-hero .pr-bloom { height: 100svh; width: 100%; margin: 6svh 0 0; }
-  .pr-scroll { position: absolute; left: calc(6vw + 23.5vw); translate: -50%; bottom: 0; }
-}
-@media (min-aspect-ratio: 1/1) and (max-height: 30rem) {
-  .pr-names { padding-bottom: 3.4rem; }
-  .pr-names h1 { font-size: min(8vw, 17svh); }
+/* Wide screens: the arch stands alone in the middle, with the pond and its lotuses mirrored on both sides */
+@media (min-aspect-ratio: 2/3) {
+  .pr-hero { --u: 50.35vw; min-height: 20rem; background: radial-gradient(60% 80% at 50% 45%, #fef0e2 40%, #f3dccd); }
+  .pr-arch { left: 50%; translate: -50%; width: min(104svh, 96vw); }
+  .pr-leaf { display: block; position: absolute; top: 0; right: 0; width: min(19vw, 32svh); height: auto; }
+  .pr-leaf.left { right: auto; left: 0; transform: scaleX(-1); }
+  .pr-pond:not(.right) { -webkit-mask-image: linear-gradient(90deg, #000 98.6%, transparent); mask-image: linear-gradient(90deg, #000 98.6%, transparent); } /* the halves melt together */
+  .pr-pond.right { display: block; left: auto; right: 0; transform: scaleX(-1); }
+  .pr-names { top: 25svh; --h: min(15vw, 13svh); }
+  .pr-hero .pr-scroll { bottom: max(1rem, 2.4svh); }
 }
 @media (prefers-reduced-motion: reduce) {
   .pr-hero > *, .pr-canvas { transition-duration: 0.01ms; }
+  .pr-still-bird { display: block; }
 }

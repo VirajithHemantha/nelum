@@ -109,9 +109,11 @@ function keepClear(): Box[] {
 
 /** Lotuses on screen now, as places for a bird's feet. */
 function perches() {
-  const out: (Pt & { key: string })[] = [];
+  const out: (Pt & { key: string; home?: number })[] = []; // home: how wide the flower's picture is
   document.querySelectorAll<HTMLImageElement>("#root img").forEach((img, i) => {
-    const spots = PERCHES[name(img)];
+    const read = (v?: string) => (v ? [v.split(" ").map(Number) as [number, number]] : []);
+    const home = read(img.dataset.home); // the flower a bird keeps coming back to
+    const spots = img.dataset.perch ? [...home, ...read(img.dataset.perch)] : PERCHES[name(img)];
     if (!spots || !img.naturalWidth || !img.offsetWidth) return;
     const style = getComputedStyle(img);
     const r = img.getBoundingClientRect();
@@ -132,7 +134,7 @@ function perches() {
       const u = left + width * x, v = top + height * y;
       const p = { x: mid.x + turned.a * u + turned.c * v, y: mid.y + turned.b * u + turned.d * v };
       if (p.y > innerHeight * 0.2 && p.y < innerHeight * 0.86 && p.x > 20 && p.x < innerWidth - 20)
-        out.push({ x: p.x + scrollX, y: p.y + scrollY, key: `${i}.${j}` });
+        out.push({ x: p.x + scrollX, y: p.y + scrollY, key: `${i}.${j}`, home: j < home.length ? r.width : undefined });
     });
   });
   return out;
@@ -152,7 +154,7 @@ class Bird {
   tl = gsap.timeline();
   x = 0; y = 0; dir = 1; tilt = 0; s = 0.2;
   private wing = 0; private beat = 0; private gliding = false; private frame = -1;
-  pose: Pose = "fly"; landed = false;
+  pose: Pose = "fly"; landed = false; home = false;
   fly: HTMLElement; hover: HTMLElement;
 
   constructor(layer: HTMLElement, public size: number, private k: (typeof KINDS)[Kind]) {
@@ -258,7 +260,7 @@ export default function Wildlife({ kind }: { kind: Kind }) {
       b.tl.kill();
       b.el.remove();
       birds.delete(b);
-      wait(slot, slot ? rand(7, 17) : rand(2.5, 7));
+      wait(slot, slot ? rand(7, 17) : b.home ? rand(2, 4) : rand(2.5, 7));
     };
 
     /** A flight right across the page, sometimes sloping into the next section. */
@@ -307,12 +309,31 @@ export default function Wildlife({ kind }: { kind: Kind }) {
       return false;
     }
 
+    /** Life on the home flower: breathing, looking about, small hops to face the other way. */
+    function linger(b: Bird, p: Pt, body: Element | null) {
+      const facing = b.tl.totalDuration();
+      let turns = 0;
+      while (b.tl.totalDuration() - facing < rand(11, 19)) {
+        const what = Math.random();
+        if (what < 0.45) b.tl.to(body, { scaleY: 1.016, duration: rand(0.7, 1), ease: "sine.inOut", yoyo: true, repeat: 3 });
+        else if (what < 0.75) b.tl.to(body, { rotation: rand(-7, 8), duration: 0.22, ease: "power2.out", yoyo: true, repeat: 1, repeatDelay: rand(0.5, 1.4) });
+        else {
+          turns++;
+          const s = b.s;
+          b.tl.to(b, { y: p.y - (K.feet.y + 46) * s, duration: 0.13, ease: "sine.out" }, "+=0.3");
+          b.tl.call(() => { b.dir *= -1; b.x = p.x - b.dir * K.feet.x * s; });
+          b.tl.to(b, { y: p.y - K.feet.y * s, duration: 0.15, ease: "sine.in" });
+        }
+      }
+      return turns;
+    }
+
     /** Comes in from the side, settles on a lotus, rests, and leaves. */
-    function landing(b: Bird, list: Box[]): boolean {
+    function landing(b: Bird, list: Box[], home = false): boolean {
       const W = document.documentElement.clientWidth, H = innerHeight, F = b.size, s = b.s;
       const taken = [...birds].map((o) => around(o, F, F, F));
       for (const p of gsap.utils.shuffle(perches())) {
-        if (p.key === lastPerch) continue;
+        if (home !== !!p.home || (!home && p.key === lastPerch)) continue;
         for (let k = 0; k < 40; k++) {
           const dir = chance(0.5) ? 1 : -1, side = dir > 0 ? -F : W + F;
           const seat = { x: p.x - dir * K.feet.x * s, y: p.y - K.feet.y * s };
@@ -327,6 +348,7 @@ export default function Wildlife({ kind }: { kind: Kind }) {
           if (!clearOf(arrive, F, 0, 1, list) || !clearOf(leave, F, 0.04, 1, list)) continue;
           lastPerch = p.key;
           b.landed = true;
+          b.home = home;
           const speed = F * pace() * 0.88;
           b.follow(arrive, (arrive.length / speed) * 1.35, "sine.out");
           b.hang(over, rand(0.45, 0.9));
@@ -336,6 +358,7 @@ export default function Wildlife({ kind }: { kind: Kind }) {
           b.tl.fromTo(body, { scaleY: 0.93 }, { scaleY: 1, duration: 0.5, ease: "back.out(2)" }); // knees bend as it lands
           b.tl.to(body, { scaleY: 1.014, duration: 0.9, ease: "sine.inOut", yoyo: true, repeat: 2 * Math.round(rand(1, 2.4)) - 1 }); // breathing
           b.tl.to(body, { rotation: 5, duration: 0.35, ease: "sine.inOut", yoyo: true, repeat: 1, repeatDelay: rand(0.3, 0.9) }); // a look down at the water
+          if (home) linger(b, p, body);
           b.tl.to(body, { scaleY: 0.92, duration: 0.18, ease: "sine.in" }, `+=${rand(0.2, 1.1).toFixed(2)}`);
           b.follow(leave, (leave.length / speed) * 1.3, "power1.in");
           return true;
@@ -355,9 +378,13 @@ export default function Wildlife({ kind }: { kind: Kind }) {
         b.el.remove();
         return null;
       };
+      // The first bird belongs to the home flower whenever that is on screen.
+      const home = slot === 0 ? perches().find((p) => p.home) : undefined;
+      const resident = home && attempt(home.home! * 0.215, (b, l) => landing(b, l, true));
       // Little room between the words? A bird further away may still fit.
       const small = Math.max(K.smallest, first * 0.64);
       const b =
+        resident ||
         (chance(K.rests) && (attempt(first, landing) ?? attempt(small, landing))) ||
         attempt(first, crossing, visit) ||
         attempt(small, crossing, visit);
@@ -379,7 +406,7 @@ export default function Wildlife({ kind }: { kind: Kind }) {
       }
     };
     const clear = () => { for (const b of [...birds]) remove(b, slots.get(b)!); };
-    const begin = () => { wait(0, 1.2); wait(1, rand(6, 11)); };
+    const begin = () => { wait(0, 0.5); wait(1, rand(6, 11)); };
     const visibility = () => {
       for (const b of birds) b.tl.paused(document.hidden);
       for (const w of waits.values()) w.paused(document.hidden);

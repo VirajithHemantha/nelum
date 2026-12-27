@@ -45,16 +45,40 @@ export default function Pearl() {
       <div ref={main} className="fl pr" tabIndex={-1} inert={!entered} data-entered={entered}>
         <main>
           <header ref={hero} className="pr-hero">
+            {/* The lotus pond under a golden arch. The kingfisher's home is the tip of the bud (data-home). */}
+            <img className="pr-leaf" src="/pearl/leaf.webp" alt="" width={261} height={365} />
+            <img className="pr-leaf left" src="/pearl/leaf.webp" alt="" width={261} height={365} />
+            <picture>
+              <source media="(min-aspect-ratio: 2/3)" srcSet="/pearl/arch-wide.webp" width={937} height={880} />
+              <img className="pr-arch" src="/pearl/arch.webp" alt="" width={941} height={920} />
+            </picture>
+            <div className="pr-pond right">
+              <img src="/pearl/pond-wide.webp" alt="" loading="lazy" width={941} height={821} data-perch="0.16 0.328" />
+            </div>
+            <div className="pr-pond">
+              <picture>
+                <source media="(min-aspect-ratio: 2/3)" srcSet="/pearl/pond-wide.webp" />
+                <img src="/pearl/pond.webp" alt="" width={941} height={821} data-perch="0.537 0.575" data-home="0.16 0.328" />
+              </picture>
+              <img className="pr-still-bird" src="/birds/rest.webp" alt="" width={260} height={277} />
+            </div>
             <div className="pr-names">
               <p>Together with our families</p>
               <h1>
                 <span>{WEDDING.bride.name}</span>
-                <i>&amp;</i>
+                <i>
+                  <Swirl />
+                  &amp;
+                  <Swirl />
+                </i>
                 <span>{WEDDING.groom.name}</span>
               </h1>
+              <svg className="pr-rule" viewBox="0 0 300 44" aria-hidden="true">
+                <path d="M2 27H108M192 27H298" />
+                <path d="M150 5C140 14 138 27 150 38C162 27 160 14 150 5ZM140 13C130 17 131 32 150 38M160 13C170 17 169 32 150 38M130 20C116 22 122 36 150 38M170 20C184 22 178 36 150 38" />
+              </svg>
               <p>{COUPLE_DATE}</p>
             </div>
-            <img className="pr-bloom" src="/lotus/w-lotus.webp" alt="" width={679} height={1009} />
             <button
               type="button"
               className="pr-scroll"
@@ -116,6 +140,13 @@ export default function Pearl() {
   );
 }
 
+/** A fine gold curl on either side of the "&". */
+const Swirl = () => (
+  <svg viewBox="0 0 208 66" aria-hidden="true">
+    <path d="M22 58C6 58 0 40 6 24C14 4 50 0 84 14C122 30 150 48 180 46C200 44 210 26 196 22C188 20 184 30 191 33" />
+  </svg>
+);
+
 /** A picture held inside the crystal sphere. */
 const Orb = ({ src, alt = "" }: { src: string; alt?: string }) => (
   <span className="pr-orb">
@@ -172,7 +203,7 @@ function Story() {
       <ol className="pr-story">
         {story.moments.map((m, i) => (
           <li key={m.title}>
-            <Orb src={i === story.moments.length - 1 ? WEDDING.storyPhoto : `/pearl/story-${(i % 4) + 1}.webp`} />
+            <Orb src={WEDDING.storyPhotos[i % WEDDING.storyPhotos.length]} />
             <div>
               <p className="fl-role">{m.year}</p>
               <h3>{m.title}</h3>

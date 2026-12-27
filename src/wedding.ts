@@ -13,7 +13,8 @@ export const WEDDING = {
   bridePhoto: "/photos/bride.webp",
   groomPhoto: "/photos/groom.webp",
   couplePhoto: "/photos/couple.webp",
-  storyPhoto: "/photos/embrace.webp", // last chapter of the love story in /2
+  // One square photo for each chapter of the love story in /2
+  storyPhotos: ["/photos/story-1.webp", "/photos/story-2.webp", "/photos/story-3.webp", "/photos/story-4.webp"],
 
   // One gallery for each design. The first photo is the largest; with an even number, the last one is wide.
   galleries: {
