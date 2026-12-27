@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+@theme {
+  --font-cinzel: "Cinzel", serif;
+  --font-cinzel-deco: "Cinzel Decorative", serif;
+  --font-montserrat: "Montserrat", sans-serif;
+  --font-playball: "Playball", cursive;
+  --font-cormorant: "Cormorant Garamond", serif;
+
+  /* Cream, sand & pampas – sampled from the images in /public/a */
+  --color-paper: #ede5da;
+
+  --color-theme-50: #fbf8f3;
+  --color-theme-100: #f4ede3;
+  --color-theme-200: #e9dccb;
+  --color-theme-300: #d9c4a8;
+  --color-theme-400: #c4a582;
+  --color-theme-500: #ad8b64;
+  --color-theme-600: #94724f;
+  --color-theme-700: #7a5d40;
+  --color-theme-800: #5e4733;
+  --color-theme-900: #463527;
+}
+
+:root {
+  background-color: var(--color-paper);
+  color: #2d2d2d;
+  font-family: var(--font-montserrat);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+}
+
+/* Gold frame card (frame.jpeg is 720 x 939). Grows taller if the text needs it. */
+.framed-card {
+  aspect-ratio: 720 / 939;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  container-type: inline-size;
+}
+
+/* Tall gold frame card built from the frame.jpeg slices (see FramedCard) */
+.frame-card {
+  container-type: inline-size;
+  aspect-ratio: 720 / 939; /* natural size; grows taller when the text needs it */
+}
+
+.frame-middle {
+  background-image: url("/a/frame-middle.png");
+  background-size: 100% auto;
+  background-repeat: repeat-y;
+}
+
+/* Side pampas on wide screens fade into the paper colour */
+.pampas-fade-right {
+  -webkit-mask-image: linear-gradient(to right, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 55%, transparent 100%);
+  /* the right-hand copy is mirrored with -scale-x-100, so its fade also points to the centre */
+}
+
+.smooth-mobile-scroll {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-paper);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-theme-400);
+  border-radius: 10px;
+}
+
+/* Birds flying across the screen: swooping path, body tilts with the climb/dive */
+@keyframes bird-ltr {
+  0%   { transform: translate(-15vw, 0) rotate(-8deg) scale(0.9); opacity: 0; }
+  5%   { opacity: 1; }
+  20%  { transform: translate(12vw, calc(var(--swoop) * -1)) rotate(-14deg) scale(0.95); }
+  40%  { transform: translate(38vw, calc(var(--swoop) * 0.6)) rotate(10deg) scale(1); }
+  60%  { transform: translate(62vw, calc(var(--swoop) * -0.8)) rotate(-12deg) scale(1.02); }
+  80%  { transform: translate(88vw, calc(var(--swoop) * 0.4)) rotate(8deg) scale(0.97); }
+  95%  { opacity: 1; }
+  100% { transform: translate(112vw, calc(var(--swoop) * -1)) rotate(-10deg) scale(0.92); opacity: 0; }
+}
+@keyframes bird-rtl {
+  0%   { transform: translate(112vw, 0) rotate(8deg) scale(0.9); opacity: 0; }
+  5%   { opacity: 1; }
+  20%  { transform: translate(88vw, calc(var(--swoop) * -1)) rotate(14deg) scale(0.95); }
+  40%  { transform: translate(62vw, calc(var(--swoop) * 0.6)) rotate(-10deg) scale(1); }
+  60%  { transform: translate(38vw, calc(var(--swoop) * -0.8)) rotate(12deg) scale(1.02); }
+  80%  { transform: translate(12vw, calc(var(--swoop) * 0.4)) rotate(-8deg) scale(0.97); }
+  95%  { opacity: 1; }
+  100% { transform: translate(-15vw, calc(var(--swoop) * -1)) rotate(10deg) scale(0.92); opacity: 0; }
+}
+
+/* Wing beat: quick squash-and-lift, like flapping */
+@keyframes bird-flap {
+  0%, 100% { transform: scaleY(1) skewX(0deg) translateY(0); }
+  30%      { transform: scaleY(0.72) skewX(-6deg) translateY(2px); }
+  60%      { transform: scaleY(1.06) skewX(3deg) translateY(-2px); }
+}
+.bird-flutter {
+  animation: bird-flap 0.42s ease-in-out infinite;
+  transform-origin: 50% 55%;
+}
+
+/* Tapped bird darts up and away */
+@keyframes bird-escape {
+  to { transform: translate(var(--escape-x), var(--escape-y)) rotate(-25deg) scale(0.6); opacity: 0; }
+}
+.bird-escape {
+  animation: bird-escape 1.1s cubic-bezier(0.3, 0, 0.6, 1) forwards !important;
+}
+.bird-escape .bird-flutter {
+  animation-duration: 0.18s;
+}
+
+/* Bird coming back after scattering */
+@keyframes bird-return {
+  from { transform: translateY(-40px) scale(0.4); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.bird-return {
+  animation: bird-return 1.2s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+
+/* Birds bursting out of the seal */
+@keyframes seal-burst {
+  0%   { transform: translate(0, 0) scale(0.2); opacity: 0; }
+  12%  { opacity: 1; }
+  80%  { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(1.1); opacity: 0; }
+}
+.seal-burst {
+  animation: seal-burst 2.4s cubic-bezier(0.15, 0.6, 0.4, 1) both;
+}
+.seal-burst .bird-flutter { animation-duration: 0.22s; }

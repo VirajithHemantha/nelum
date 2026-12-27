@@ -1,0 +1,12 @@
+body { position: relative; }
+.kf { position: absolute; inset: 0; overflow: hidden; overflow: clip; pointer-events: none; z-index: 30; contain: layout style; }
+.kf-bird { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.kf-bird i { position: absolute; opacity: 0; background-repeat: no-repeat; transition: opacity 0.14s linear; }
+.kf-bird[data-pose="fly"] .fly, .kf-bird[data-pose="hover"] .hover, .kf-bird[data-pose="rest"] .rest { opacity: 1; transition: none; }
+/* sizes in units of the bird itself (--s = one pixel of the original drawing); every pose is hung from the middle of the body */
+.kf-bird .fly { width: calc(530 * var(--s)); height: calc(499 * var(--s)); left: calc(-268 * var(--s)); top: calc(-301 * var(--s)); background-image: url(/birds/fly.webp); background-size: 600% 100%; }
+.kf-bird .hover { width: calc(634 * var(--s)); height: calc(452 * var(--s)); left: calc(-329 * var(--s)); top: calc(-259 * var(--s)); background-image: url(/birds/hover.webp); background-size: 600% 100%; }
+.kf-bird .rest { width: calc(319 * var(--s)); height: calc(340 * var(--s)); left: calc(-115 * var(--s)); top: calc(-153 * var(--s)); background-image: url(/birds/rest.webp); background-size: 100% 100%; transform-origin: 44% 65%; }
+.kf.dragonfly .fly { width: calc(449 * var(--s)); height: calc(458 * var(--s)); left: calc(-292 * var(--s)); top: calc(-249 * var(--s)); background-image: url(/birds/d-fly.webp); }
+.kf.dragonfly .hover { width: calc(641 * var(--s)); height: calc(412 * var(--s)); left: calc(-321 * var(--s)); top: calc(-164 * var(--s)); background-image: url(/birds/d-hover.webp); }
+.kf.dragonfly .rest { width: calc(346 * var(--s)); height: calc(358 * var(--s)); left: calc(-262 * var(--s)); top: calc(-180 * var(--s)); background-image: url(/birds/d-rest.webp); transform-origin: 75% 71%; }

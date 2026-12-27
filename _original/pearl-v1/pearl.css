@@ -1,0 +1,108 @@
+/* The Royal Lotus Pearl (/2). Builds on the shared sections in floating.css; its own classes start with pr-. */
+.pr-intro {
+  --accent: "Cormorant", "Forum", Georgia, serif;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  background: #3a5548;
+  font-family: "Forum", "Cormorant", Georgia, serif;
+  color: #fff6e2;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+.pr-intro:active { cursor: grabbing; }
+.pr-intro img { max-width: none; }
+.pr-lake, .pr-canvas, .pr-dust { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pr-dust { pointer-events: none; }
+.pr-pedestal, .pr-still, .pr-key { position: absolute; }
+.pr-still { border-radius: 50%; box-shadow: 0 0 3.5rem #ffd98a99; }
+.pr-still > * { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; }
+.pr-world { --at: 48%; background: url("/pearl/story-4.webp") var(--at) 50% / 106%; }
+.pr-canvas { opacity: 0; transition: opacity 0.8s ease; }
+.pr-canvas[data-live="true"] { opacity: 1; }
+.pr-key { border-radius: 50%; cursor: inherit; }
+.pr-hint {
+  position: absolute;
+  left: 50%;
+  bottom: max(7svh, 0.5rem);
+  translate: -50%;
+  width: max-content;
+  max-width: 100%;
+  padding: 1.1rem 2.4rem;
+  text-align: center;
+  font: italic 500 clamp(1.4rem, 6vw, 1.9rem) / 1.2 var(--accent);
+  text-shadow: 0 1px 2px #06211a;
+  background: radial-gradient(closest-side, #06211ad9 25%, #06211a8c 65%, transparent);
+  pointer-events: none;
+}
+.pr-skip {
+  position: absolute;
+  top: max(0.6rem, env(safe-area-inset-top));
+  right: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  font-size: 1.0625rem;
+  text-shadow: 0 1px 2px #06211a;
+  background: radial-gradient(closest-side, #06211aa6 20%, #06211a66 60%, transparent);
+  cursor: pointer;
+}
+
+/* ================= Page ================= */
+.fl.pr {
+  --emerald: #0f4a37;
+  --pink: #c9437d;
+  --ivory: #fef8ee;
+  background: url("/pearl/nacre.webp") center top / max(100%, 44rem) auto repeat-y var(--ivory);
+}
+.fl.pr section { padding-inline: max(1.6rem, 8vw); }
+
+.pr-hero { position: relative; height: 100vh; height: 100svh; overflow: hidden; }
+.pr-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pr-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--ivory) 13%, #fef8eef2 23%, #fef8eeb3 31%, #fef8ee00 44%); }
+.pr-hero > div { position: absolute; z-index: 1; inset-inline: 1rem; bottom: max(2rem, 6svh); }
+.pr-hero h1 { font-size: clamp(2.3rem, 12.3vw, 5.6rem); line-height: 1.1; letter-spacing: -0.02em; white-space: nowrap; }
+.pr-hero h1 i { font-family: var(--accent); font-weight: 500; color: var(--pink); }
+.pr-hero p { font-size: 1.375rem; }
+.pr-hero::after, .pr-hero > div { transition: opacity 1.5s ease 0.15s; }
+.pr[data-entered="false"] .pr-hero::after, .pr[data-entered="false"] .pr-hero > div { opacity: 0; }
+
+.pr-orb { position: relative; display: block; aspect-ratio: 1; border-radius: 50%; }
+.fl.pr .pr-orb { display: block; }
+.pr-orb img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.pr-orb img:first-child { inset: 1.5%; width: 97%; height: 97%; }
+.fl-couple .pr-orb { width: min(13.5rem, 62vw); margin: 0 auto 1.1rem; }
+
+.pr-lotus { width: 7.5rem; height: auto; margin: 0 auto 0.9rem; }
+.pr-story { display: grid; gap: 2.8rem; max-width: 40rem; margin: 2.8rem auto 0; text-align: left; }
+.pr-story li { display: grid; grid-template-columns: 6.4rem 1fr; gap: 1.2rem; align-items: center; }
+.pr-story h3 { margin-bottom: 0.3rem; }
+.pr-story div > p:last-child { line-height: 1.45; }
+
+.fl.pr .fl-form fieldset { margin-top: 1.5rem; }
+
+/* the string of the timeline runs through pearls */
+.fl.pr .fl-stem img { width: 2.1rem; height: 2.1rem; margin: auto; }
+
+.fl.pr .pr-end { padding-top: 4rem; }
+.pr-end img { width: min(22rem, 84%); }
+.pr-end p:last-child { font: italic 500 1.6rem / 1.3 var(--accent); color: var(--gold-ink); }
+
+@media (min-width: 48rem) {
+  .fl.pr section { padding-inline: max(3rem, 10vw); }
+  .fl-couple .pr-orb { width: 17rem; }
+  .pr-story { gap: 3.4rem; }
+  .pr-story li { grid-template-columns: 10rem 1fr; gap: 2.4rem; }
+}
+@media (min-aspect-ratio: 1/1) {
+  .pr-hero::after { background: linear-gradient(to right, #fef8eef5 12%, #fef8eed9 30%, #fef8ee00 52%), linear-gradient(to top, var(--ivory), #fef8ee00 16%); }
+  .pr-hero > div { inset-inline: 4vw auto; width: 37vw; bottom: auto; top: 50%; translate: 0 -50%; }
+  .pr-hero h1 { font-size: clamp(2rem, 5.3vw, 6.4rem); }
+  .pr-hero p { font-size: clamp(1.2rem, 1.9vw, 2rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pr-hero::after, .pr-hero > div, .pr-canvas { transition-duration: 0.01ms; }
+}
