@@ -2,24 +2,27 @@ import gsap from "gsap";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { COUPLE_DATE } from "./text";
 import { WEDDING } from "../wedding";
+import { Dragonflies } from "./dragonflies";
 import { Particles } from "./particles";
 
 type Props = { onArrive: () => void; onDone: () => void };
 
-const ESSENTIAL = ["boat", "scroll-closed", "ripple", "seal", "ribbon-tail", "ribbon-loop-l", "ribbon-loop-r", "ribbon-knot", "scroll-open", "roller"];
+const ESSENTIAL = ["scroll-closed", "seal", "ribbon-tail", "ribbon-loop-l", "ribbon-loop-r", "ribbon-knot", "scroll-open", "roller"];
 const src = (name: string) => `/floating/${name}.webp`;
 
 // Measured on the artwork, as fractions of each image
-const WATERLINE = 0.88; // of the boat's height
+const LEAF = { x: 465, y: 772, w: 716 }; // the great leaf, in pixels of the portrait pond picture
+const STEM = 1030; // where its stem meets the water
+const CLOSED = 0.463; // middle of the rolled scroll, of its picture's height
 const ROLL = 133 / 1448; // centre of the top roller on the open scroll
 const ROLL_TRAVEL = 1211 / 1448; // from the top roller to the bottom roller
 const KNOT_TO_TIP = 0.79; // of the ribbon's height
 
-/** A golden lotus boat brings the invitation across the lake; the guest unties its ribbon. */
+/** Dragonflies carry the scroll (sannasa) down to a lotus leaf; the guest unties its ribbon. */
 export default function Voyage({ onArrive, onDone }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const api = useRef<{ down(e: PointerEvent): void; move(e: PointerEvent): void; up(): void; tap(): void; skip(): void } | null>(null);
-  const [ready, setReady] = useState(false); // the boat has arrived and the ribbon can be pulled
+  const [ready, setReady] = useState(false); // the scroll lies on the leaf and the ribbon can be pulled
 
   useEffect(() => {
     const el = root.current!;
@@ -32,6 +35,9 @@ export default function Voyage({ onArrive, onDone }: Props) {
     const roller = $(".fl-roller");
     const particles = calm ? null : new Particles($<HTMLCanvasElement>(".fl-particles"));
 
+    const swarm = new Dragonflies($<HTMLCanvasElement>(".fl-swarm"));
+    let still = false; // sprites are ready and less motion is wanted: draw them once
+
     let phase: "sailing" | "ready" | "opening" | "leaving" = "sailing";
     let dead = false;
     const sail = { p: 0 };
@@ -42,17 +48,26 @@ export default function Voyage({ onArrive, onDone }: Props) {
       const W = el.clientWidth;
       const H = el.clientHeight;
       const wide = window.matchMedia("(min-aspect-ratio: 1/1)").matches;
-      const w = Math.min(W * 1.04, H * 0.76);
+      // Where the pond picture lies on screen (object-fit: cover, centred). The wide one is the
+      // middle band of the portrait one, carried on at both sides.
+      const [iw, ih, ox, oy] = wide ? [1563, 880, 311, 380] : [941, 1672, 0, 0];
+      const k = Math.max(W / iw, H / ih);
+      const art = { x: (W - iw * k) / 2 + ox * k, y: (H - ih * k) / 2 - oy * k, k };
+      // The rolled scroll is 66% of the vessel: nearly as wide as the leaf, never wider than the screen
+      const w = Math.min(LEAF.w * k * 0.98, W * 0.92, H * 0.76) / 0.66;
       el.style.setProperty("--boat", `${w}px`);
       el.style.setProperty("--open", `${Math.min(W * 0.94, H * 0.66)}px`);
-      // Where the lake meets the far shore on screen (object-fit: cover, centred)
-      const [iw, ih, horizon] = wide ? [1760, 989, 0.49] : [941, 1672, 0.378];
-      const ih2 = ih * Math.max(W / iw, H / ih);
-      const far = (H - ih2) / 2 + ih2 * horizon;
-      const near = H * (wide ? 0.7 : 0.665);
-      const z = 1 + 13 * Math.pow(1 - sail.p, 1.9); // distance: the size of things is 1 / distance
-      const s = 1 / z;
-      gsap.set(vessel, { x: W / 2, y: far + (near - far) * s, scale: s, opacity: Math.min(1, sail.p * 9) });
+      gsap.set(".fl-rings", { x: art.x + LEAF.x * k, y: art.y + STEM * k, width: 620 * k });
+      const closed = $(".fl-closed");
+      const rest = { x: art.x + LEAF.x * k, y: art.y + LEAF.y * k };
+      const away = 1 - sail.p; // still in the air
+      const s = 1 - 0.22 * away;
+      const x = rest.x + Math.sin(sail.p * 7.5) * W * 0.09 * away;
+      const y = rest.y - (rest.y + w * 0.3) * away;
+      gsap.set(vessel, { x: x - w / 2, y: y - (closed.offsetTop + closed.offsetHeight * CLOSED), scale: s, rotation: Math.cos(sail.p * 7.5) * 5 * Math.min(1, away * 3), opacity: 1 });
+      gsap.set(".fl-shade", { opacity: Math.max(0, 1 - away * 6), scale: 1 + away * 2 });
+      Object.assign(swarm.load, { x, y, w: w * 0.66 * s });
+      return art;
     };
 
     const setPull = () => {
@@ -76,14 +91,13 @@ export default function Voyage({ onArrive, onDone }: Props) {
     };
 
     const ctx = gsap.context(() => {
-      gsap.set(vessel, { xPercent: -50, yPercent: -WATERLINE * 100, transformOrigin: `50% ${WATERLINE * 100}%` });
+      gsap.set(vessel, { transformOrigin: "50% 46%" });
       gsap.set(open, { transformOrigin: `50% ${ROLL * 100}%`, autoAlpha: 0 });
       gsap.set(".fl-light", { opacity: 0 });
       gsap.set(".fl-hint", { opacity: 0 });
       if (!calm) {
-        gsap.to(".fl-bob", { y: "+=1.4%", rotation: 0.7, duration: 2.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
-        gsap.utils.toArray<HTMLElement>(".fl-wave", el).forEach((w, i) => {
-          gsap.fromTo(w, { scale: 0.62, opacity: 0 }, { keyframes: { scale: [0.62, 0.95, 1.3], opacity: [0, 0.75, 0] }, duration: 4.4, delay: i * 2.2, ease: "none", repeat: -1 });
+        gsap.utils.toArray<HTMLElement>(".fl-rings i", el).forEach((w, i) => {
+          gsap.fromTo(w, { scale: 0.2, opacity: 0 }, { keyframes: { scale: [0.2, 0.6, 1], opacity: [0, 0.6, 0] }, duration: 5.4, delay: i * 1.8, ease: "none", repeat: -1 });
         });
       }
     }, el);
@@ -93,6 +107,8 @@ export default function Voyage({ onArrive, onDone }: Props) {
       phase = "ready";
       setReady(true);
       ctx.add(() => {
+        gsap.to(swarm.load, { hold: 0, duration: 0.7 }); // the threads are let go
+        if (!calm) gsap.fromTo(".fl-bob", { y: 0 }, { keyframes: { y: [0, 5, -1.5, 0] }, duration: 0.9, ease: "sine.out" }); // the leaf takes the weight
         gsap.to(".fl-hint", { opacity: 1, duration: 0.8 });
         gsap.to(".fl-light", { opacity: 0.12, scale: 0.7, duration: 0.8 });
       });
@@ -130,6 +146,8 @@ export default function Voyage({ onArrive, onDone }: Props) {
         }
 
         particles?.burst(cx, cy, 30, 70);
+        swarm.scatter();
+        gsap.to(".fl-shade", { opacity: 0, duration: 0.6, delay: 0.5 });
         gsap.set(paper, { opacity: 0 });
         gsap
           .timeline()
@@ -203,24 +221,28 @@ export default function Voyage({ onArrive, onDone }: Props) {
       skip: () => leave(0.6),
     };
 
-    const tick = (_: number, ms: number) => particles?.draw(Math.min(0.05, ms / 1000));
+    const tick = (_: number, ms: number) => {
+      const dt = Math.min(0.05, ms / 1000);
+      swarm.draw(dt);
+      particles?.draw(dt);
+    };
     const onResize = () => {
       particles?.resize();
-      place();
+      swarm.resize(place());
+      if (still) swarm.draw(0);
       setUnroll();
     };
-    place();
+    swarm.resize(place());
     setUnroll();
     window.addEventListener("resize", onResize);
-    if (particles) gsap.ticker.add(tick);
-
-    // The boat sets off once every layer is ready to draw; a missing file never traps the guest
+    
+    // The dragonflies set off once every layer is ready to draw; a missing file never traps the guest
     const loaded = Promise.allSettled(
       ESSENTIAL.map((n) => {
         const i = new Image();
         i.src = src(n);
         return i.decode();
-      })
+      }).concat(swarm.ready())
     );
     void loaded.then(() => {
       if (dead || phase !== "sailing") return;
@@ -228,8 +250,14 @@ export default function Voyage({ onArrive, onDone }: Props) {
         if (calm) {
           sail.p = 1;
           place();
+          swarm.load.hold = 0;
+          still = true;
+          swarm.draw(0);
           arrived();
-        } else gsap.to(sail, { p: 1, duration: 6.4, delay: 0.5, ease: "sine.inOut", onUpdate: place, onComplete: arrived });
+        } else {
+          gsap.ticker.add(tick);
+          gsap.to(sail, { p: 1, duration: 5.6, delay: 0.4, ease: "sine.inOut", onUpdate: place, onComplete: arrived });
+        }
       });
     });
 
@@ -237,7 +265,7 @@ export default function Voyage({ onArrive, onDone }: Props) {
       dead = true;
       window.removeEventListener("resize", onResize);
       gsap.ticker.remove(tick);
-      gsap.killTweensOf([pull, sail, unroll, el]);
+      gsap.killTweensOf([pull, sail, unroll, el, swarm.load]);
       ctx.revert();
       api.current = null;
     };
@@ -257,18 +285,14 @@ export default function Voyage({ onArrive, onDone }: Props) {
       onPointerCancel={() => api.current?.up()}
     >
       <picture>
-        <source media="(min-aspect-ratio: 1/1)" srcSet={src("lake-wide")} />
-        <img className="fl-lake" src={src("lake")} alt="" draggable={false} />
+        <source media="(min-aspect-ratio: 1/1)" srcSet={src("pond-wide")} />
+        <img className="fl-lake" src={src("pond")} alt="" draggable={false} />
       </picture>
+      <div className="fl-rings"><i /><i /><i /></div>
+      <canvas className="fl-swarm" aria-hidden="true" />
 
       <div className="fl-vessel">
-        <img className="fl-water" src={src("ripple")} alt="" draggable={false} />
-        <img className="fl-water fl-wave" src={src("ripple")} alt="" draggable={false} />
-        <img className="fl-water fl-wave" src={src("ripple")} alt="" draggable={false} />
-        <div className="fl-bob">
-          <img className="fl-boat" src={src("boat")} alt="" draggable={false} />
-        </div>
-        <img className="fl-water fl-water-front" src={src("ripple")} alt="" draggable={false} />
+        <div className="fl-shade" />
         <div className="fl-bob">
           <div className="fl-light" />
           <img className="fl-closed" src={src("scroll-closed")} alt="" draggable={false} />

@@ -17,7 +17,7 @@
     (function () {
       var page = (location.pathname.match(/^\/([123])(\/|$)/) || [])[1];
       var wide = matchMedia("(min-aspect-ratio: 1/1)").matches ? "-wide" : "";
-      var files = page === "1" ? ["floating/lake" + wide, "floating/boat"]
+      var files = page === "1" ? ["floating/pond" + wide, "floating/scroll-closed"]
         : page === "2" ? ["pearl/lake" + wide, "pearl/pedestal", "pearl/pearl"]
         : page === "3" ? ["silk/silk", "silk/unfinished", "silk/finished", "silk/island"]
         : ["lotus/lake" + wide, "lotus/frame"];
