@@ -104,7 +104,13 @@
 }
 .rv-end .fl-end-names { font-size: clamp(2.6rem, 11.4vw, 4.6rem); white-space: nowrap; }
 .rv-end p + p { max-width: 20rem; margin-top: 0.6rem; text-wrap: balance; }
-.rv-end img { width: min(20rem, 76vw); height: auto; margin: auto 0 16vh; }
+.rv-boat { position: relative; width: min(20rem, 76vw); margin: auto 0 16vh; }
+.rv-boat img { display: block; width: 100%; height: auto; }
+.rv-sannasa { position: absolute; left: 19%; top: 32%; width: 62%; aspect-ratio: 3; }
+.rv-sannasa::before { content: ""; position: absolute; left: 4%; top: 66%; width: 92%; height: 18%; border-radius: 50%; background: radial-gradient(closest-side, #5a2c1899, transparent); }
+.rv-sannasa img { position: absolute; }
+.rv-sannasa .rv-bow { left: 21.1%; top: 7.3%; width: 56.2%; filter: drop-shadow(0 1px 1px #5a3c1180); }
+.rv-sannasa .rv-seal { left: 42.9%; top: 27.3%; width: 14.5%; }
 
 @media (min-width: 48rem) {
   .rv section { padding-inline: 3rem; }

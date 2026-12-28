@@ -4,6 +4,8 @@ import "../floating/floating.css";
 import { Countdown, Gallery, RsvpForm, Timeline, Venues } from "../floating/sections";
 import { COUPLE_DATE } from "../floating/text";
 import Credit from "../Credit";
+import Music from "../music/Music";
+import Petals from "../petals/Petals";
 import { COUPLE, parseGuestSlug, WEDDING } from "../wedding";
 import "./pearl.css";
 import PearlIntro from "./PearlIntro";
@@ -45,7 +47,7 @@ export default function Pearl() {
       <div ref={main} className="fl pr" tabIndex={-1} inert={!entered} data-entered={entered}>
         <main>
           <header ref={hero} className="pr-hero">
-            {/* The lotus pond under a golden arch. The kingfisher's home is the tip of the bud (data-home). */}
+            {/* The lotus pond under a golden arch. */}
             <img className="pr-leaf" src="/pearl/leaf.webp" alt="" width={261} height={365} />
             <img className="pr-leaf left" src="/pearl/leaf.webp" alt="" width={261} height={365} />
             <picture>
@@ -53,14 +55,14 @@ export default function Pearl() {
               <img className="pr-arch" src="/pearl/arch.webp" alt="" width={941} height={920} />
             </picture>
             <div className="pr-pond right">
-              <img src="/pearl/pond-wide.webp" alt="" loading="lazy" width={941} height={821} data-perch="0.16 0.328" />
+              <img src="/pearl/pond-wide.webp" alt="" loading="lazy" width={941} height={821} />
             </div>
             <div className="pr-pond">
               <picture>
                 <source media="(min-aspect-ratio: 2/3)" srcSet="/pearl/pond-wide.webp" />
-                <img src="/pearl/pond.webp" alt="" width={941} height={821} data-perch="0.537 0.575" data-home="0.16 0.328" />
+                <img src="/pearl/pond.webp" alt="" width={941} height={821} />
               </picture>
-              <img className="pr-still-bird" src="/birds/rest.webp" alt="" width={260} height={277} />
+              <img className="pr-still-bird" src="/birds/s-still.webp" alt="" width={340} height={390} />
             </div>
             <div className="pr-names">
               <p>Together with our families</p>
@@ -131,11 +133,12 @@ export default function Pearl() {
         </div>
         <Credit />
       </div>
-      {!introOn && (
-        <Suspense fallback={null}>
-          <Wildlife kind="kingfisher" />
-        </Suspense>
-      )}
+      {!introOn && <Petals />}
+      <Music src={WEDDING.songs.pearl} />
+      {/* The birds are there from the opening on, and fly along into the garden */}
+      <Suspense fallback={null}>
+        <Wildlife kind="songbird" front={introOn} />
+      </Suspense>
     </>
   );
 }
@@ -207,7 +210,6 @@ function Story() {
             <div>
               <p className="fl-role">{m.year}</p>
               <h3>{m.title}</h3>
-              <p>{m.text}</p>
             </div>
             {i < story.moments.length - 1 && <Strand flip={i % 2 === 1} />}
           </li>

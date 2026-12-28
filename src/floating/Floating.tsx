@@ -1,6 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import Credit from "../Credit";
+import Music from "../music/Music";
+import Petals from "../petals/Petals";
 import { COUPLE, parseGuestSlug, WEDDING } from "../wedding";
 import "./floating.css";
 import "./river.css";
@@ -80,10 +82,22 @@ export default function Floating() {
         <div role="contentinfo" className="rv-end">
           <p className="fl-end-names">{COUPLE}</p>
           <p>Thank you for being part of our beautiful beginning.</p>
-          <img src="/floating/boat.webp" alt="" loading="lazy" width={1200} height={800} />
+          <div className="rv-boat">
+            <img src="/floating/boat.webp" alt="" loading="lazy" width={1200} height={800} />
+            {/* The sannasa from the opening, tied again and resting on the deck */}
+            <div className="rv-sannasa">
+              <img src="/floating/scroll-closed.webp" alt="" loading="lazy" width={1200} height={400} />
+              {["loop-l", "loop-r", "knot"].map((n) => (
+                <img key={n} className="rv-bow" src={`/floating/ribbon-${n}.webp`} alt="" loading="lazy" width={560} height={840} />
+              ))}
+              <img className="rv-seal" src="/floating/seal.webp" alt="" loading="lazy" width={234} height={234} />
+            </div>
+          </div>
         </div>
         <Credit />
       </div>
+      {!introOn && <Petals />}
+      <Music src={WEDDING.songs.floating} />
       {!introOn && (
         <Suspense fallback={null}>
           <Wildlife kind="kingfisher" />

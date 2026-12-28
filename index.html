@@ -17,10 +17,10 @@
     (function () {
       var page = (location.pathname.match(/^\/([123])(\/|$)/) || [])[1];
       var wide = matchMedia("(min-aspect-ratio: 1/1)").matches ? "-wide" : "";
-      var files = page === "1" ? ["floating/pond" + wide, "floating/scroll-closed"]
-        : page === "2" ? ["pearl/lake" + wide, "pearl/pedestal", "pearl/pearl"]
-        : page === "3" ? ["silk/silk", "silk/unfinished", "silk/finished", "silk/island"]
-        : ["lotus/lake" + wide, "lotus/frame"];
+      var files = page === "1" ? ["floating/pond" + wide, "floating/scroll-closed", "birds/d-fly", "birds/d-hover"]
+        : page === "2" ? ["pearl/lake" + wide, "pearl/pedestal", "pearl/pearl", "pearl/glass", "pearl/garden" + wide]
+        : page === "3" ? ["silk/silk", "silk/unfinished", "silk/finished"]
+        : ["lotus/lake" + wide, "lotus/frame", "lotus/garden" + wide];
       if (/admin\/?$/.test(location.pathname)) files = [];
       files.forEach(function (f) {
         var l = document.createElement("link");
@@ -31,9 +31,10 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- media="print" until it has arrived: a slow font server must not hold up the invitation -->
   <link
     href="https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@400;500;600&family=Forum&family=Cormorant:ital,wght@0,500;0,600;1,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap"
-    rel="stylesheet">
+    rel="stylesheet" media="print" onload="this.media='all'">
 </head>
 
 <body>

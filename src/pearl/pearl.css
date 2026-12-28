@@ -72,8 +72,8 @@
 .pr-pond img:not(.pr-still-bird) { width: 100%; height: auto; }
 .pr-hero::after { pointer-events: none; }
 .pr-hero::after { content: ""; position: absolute; inset: auto 0 0; height: 2.6rem; background: linear-gradient(#fffaf300, #fffaf3); }
-/* a still bird on the bud, only for guests who prefer less motion */
-.pr-still-bird { display: none; position: absolute; width: 13.5%; height: auto; left: 16%; top: 32.8%; transform: translate(-56%, -65%) scaleX(-1); }
+/* a still bird in the air above the bud, only for guests who prefer less motion */
+.pr-still-bird { display: none; position: absolute; width: 21%; height: auto; right: 9%; top: 6%; transform: scaleX(-1); }
 .pr-names { position: absolute; inset-inline: 0; top: calc(var(--u) * 0.262); text-align: center; color: #17402b; --h: min(23vw, (100svh - 1.04 * var(--u)) / 4.15); }
 .pr-names > p { font-size: max(1rem, var(--h) * 0.255); line-height: 1.2; }
 .pr-names h1 { font: 400 var(--h) / 0.98 var(--serif); letter-spacing: -0.03em; display: grid; margin: 0.16em 0 0; }
@@ -114,7 +114,6 @@
 .pr-strand path { fill: none; stroke-linecap: round; stroke-dasharray: 0 11; }
 .pr-story .fl-role { font: 400 1.9rem / 1.1 var(--serif); color: var(--pink); }
 .pr-story h3 { margin: 0.1rem 0 0.3rem; font-size: 1.5rem; }
-.pr-story div > p:last-child { line-height: 1.42; }
 
 /* Every number in its own medallion */
 .pr-count { background: linear-gradient(#f9dfe300, #f9dfe3b3 30%, #f9dfe3b3 70%, #f9dfe300); }
@@ -170,6 +169,7 @@
 }
 /* Wide screens: the arch stands alone in the middle, with the pond and its lotuses mirrored on both sides */
 @media (min-aspect-ratio: 2/3) {
+  .pr-still-bird { width: 14%; right: auto; left: 3%; top: 1%; transform: none; }
   .pr-hero { --u: 50.35vw; min-height: 20rem; background: radial-gradient(60% 80% at 50% 45%, #fef0e2 40%, #f3dccd); }
   .pr-arch { left: 50%; translate: -50%; width: min(104svh, 96vw); }
   .pr-leaf { display: block; position: absolute; top: 0; right: 0; width: min(19vw, 32svh); height: auto; }

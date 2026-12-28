@@ -1,0 +1,16 @@
+/* Drifts over the whole page, below the birds (30) and the openings (50) */
+.petals { position: fixed; inset: 0; overflow: hidden; overflow: clip; pointer-events: none; z-index: 20; contain: strict; animation: petals-in 2.5s ease-out both; }
+.petals span { position: absolute; top: 0; left: var(--x); width: var(--size); animation: petal-fall var(--fall) linear var(--delay) infinite backwards; }
+.petals i { display: block; animation: petal-sway var(--sway) ease-in-out var(--delay) infinite alternate; }
+.petals img { display: block; width: 100%; height: auto; opacity: 0.88; animation: petal-turn var(--turn) linear var(--delay) infinite; }
+.petals span:nth-child(n + 10) { display: none; }
+@media (min-width: 48rem) {
+  .petals span:nth-child(n + 10) { display: block; }
+}
+@keyframes petals-in { from { opacity: 0; } }
+@keyframes petal-fall { from { transform: translateY(-5rem); } to { transform: translateY(calc(100vh + 5rem)); } }
+@keyframes petal-sway { from { transform: translateX(-1.6rem) rotate(-22deg); } to { transform: translateX(2.6rem) rotate(26deg); } }
+@keyframes petal-turn { from { transform: rotate(0) rotateX(0) rotateY(0); } to { transform: rotate(360deg) rotateX(360deg) rotateY(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .petals { display: none; }
+}

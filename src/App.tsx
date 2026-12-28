@@ -2,6 +2,8 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type
 import { useParams } from "react-router-dom";
 import MirrorIntro from "./intro/MirrorIntro";
 import Credit from "./Credit";
+import Music from "./music/Music";
+import Petals from "./petals/Petals";
 import { calendarLink, COUPLE, directionsLink, parseGuestSlug, sendRsvp, WEDDING } from "./wedding";
 
 const Wildlife = lazy(() => import("./birds/Wildlife"));
@@ -52,6 +54,8 @@ export default function App() {
       </main>
       <Footer hidden={!entered} />
       <Credit tone="#0a2d22" hidden={!entered} />
+      {!introOn && <Petals />}
+      <Music src={WEDDING.songs.mirror} />
       {!introOn && (
         <Suspense fallback={null}>
           <Wildlife kind="dragonfly" />
@@ -173,7 +177,6 @@ function Story() {
               <div className="chapter">
                 <p className="year">{m.year}</p>
                 <h3>{m.title}</h3>
-                <p>{m.text}</p>
               </div>
               {!last && (
                 <div className="vine" aria-hidden="true">
@@ -489,7 +492,7 @@ function RsvpForm({ guest }: { guest: string }) {
       )}
       <p className="contacts">
         {rsvp.contacts.map((c) => (
-          <a key={c.phone} href={`tel:${c.phone}`}>
+          <a key={c.name} href={/^\d+$/.test(c.phone) ? `tel:${c.phone}` : undefined}>
             {c.name} {c.phone.replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3")}
           </a>
         ))}

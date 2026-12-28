@@ -9,12 +9,13 @@ type Pt = { x: number; y: number };
 type Box = { l: number; t: number; r: number; b: number };
 type Pose = "fly" | "hover" | "rest";
 
-const FRAMES = 6;
-
 /** What sets one creature apart from the other. Lengths are pixels of the original drawing, measured from the middle of the body. */
 const KINDS = {
   kingfisher: {
     files: ["fly", "hover", "rest"],
+    looks: [""],
+    follows: false,
+    frames: 6,
     unit: 530, // width of the flying picture
     fps: 24,
     glide: 5, // the frame held while gliding: wings half open
@@ -28,6 +29,9 @@ const KINDS = {
   },
   dragonfly: {
     files: ["d-fly", "d-hover", "d-rest"],
+    looks: [""],
+    follows: false,
+    frames: 6,
     unit: 449,
     fps: 32,
     glide: 0,
@@ -38,6 +42,23 @@ const KINDS = {
     glides: 0.12, hovers: 0.7, rests: 0.7,
     feet: { x: -2, y: 74 },
     seat: { back: 262, front: 84, up: 180, down: 163 },
+  },
+  // Ivory and pink birds, always on the wing: they have no feet to land on. One of each look at a time.
+  songbird: {
+    files: ["s-ivory", "s-blush", "s-rose"],
+    looks: ["ivory", "blush", "rose"],
+    follows: true, // keeps its place on the screen while the guest scrolls
+    frames: 12,
+    unit: 340,
+    fps: 26,
+    glide: 11, // wings raised and open
+    level: 12,
+    size: (w: number) => gsap.utils.clamp(84, 165, 68 + w * 0.085),
+    smallest: 54,
+    pace: [1.1, 1.6],
+    glides: 0.4, hovers: 0.2, rests: 0,
+    feet: { x: 0, y: 0 },
+    seat: { back: 0, front: 0, up: 0, down: 0 },
   },
 };
 type Kind = keyof typeof KINDS;
@@ -87,13 +108,18 @@ function keepClear(): Box[] {
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     if (!n.nodeValue?.trim()) continue;
+    if (n.parentElement!.closest("[inert]")) continue; // the page still hidden behind an opening
     const near = n.parentElement!.getBoundingClientRect();
     if (near.bottom < from || near.top > to) continue;
     range.selectNodeContents(n);
     for (const r of range.getClientRects()) add(r);
   }
-  root.querySelectorAll("button, a, input, select, textarea, label, .pair, .em-photo, .pr-orb").forEach((e) => add(e.getBoundingClientRect()));
+  root.querySelectorAll("button, a, input, select, textarea, label, .pair, .em-photo, .pr-orb").forEach((e) => {
+    // birds may pass in front of the great pearl of the opening (.pr-key)
+    if (!e.closest("[inert]") && !e.matches(".pr-key")) add(e.getBoundingClientRect());
+  });
   root.querySelectorAll<HTMLImageElement>('img[alt]:not([alt=""])').forEach((e) => {
+    if (e.closest("[inert]")) return;
     const r = e.getBoundingClientRect();
     const zone = COUPLE_IN[name(e)];
     if (r.width * r.height < innerWidth * innerHeight * 0.7) add(r);
@@ -153,13 +179,15 @@ class Bird {
   el = document.createElement("div");
   tl = gsap.timeline();
   x = 0; y = 0; dir = 1; tilt = 0; s = 0.2;
+  base = 0; // for birds that follow the guest: where the page was scrolled to when the flight was planned
+  routes: Route[] = [];
   private wing = 0; private beat = 0; private gliding = false; private frame = -1;
   pose: Pose = "fly"; landed = false; home = false;
   fly: HTMLElement; hover: HTMLElement;
 
-  constructor(layer: HTMLElement, public size: number, private k: (typeof KINDS)[Kind]) {
+  constructor(layer: HTMLElement, public size: number, private k: (typeof KINDS)[Kind], look: string) {
     this.s = size / k.unit;
-    this.el.className = "kf-bird";
+    this.el.className = `kf-bird ${look}`;
     this.el.style.setProperty("--s", `${this.s}px`);
     this.el.innerHTML = '<i class="fly"></i><i class="hover"></i><i class="rest"></i>';
     this.fly = this.el.querySelector(".fly")!;
@@ -180,20 +208,21 @@ class Bird {
         this.beat = this.gliding ? rand(0.25, falling ? 0.95 : 0.5) : rand(0.5, 1.5);
       }
       if (this.pose === "hover") this.gliding = false;
-      this.wing = (this.wing + dt * this.k.fps) % FRAMES;
+      this.wing = (this.wing + dt * this.k.fps) % this.k.frames;
       const f = this.gliding ? this.k.glide : Math.floor(this.wing);
       if (f !== this.frame) {
         this.frame = f;
-        (this.pose === "fly" ? this.fly : this.hover).style.backgroundPosition = `${(f * 100) / (FRAMES - 1)}% 0`;
+        (this.pose === "fly" ? this.fly : this.hover).style.backgroundPosition = `${(f * 100) / (this.k.frames - 1)}% 0`;
       }
     }
-    this.el.style.transform = `translate3d(${this.x.toFixed(2)}px,${this.y.toFixed(2)}px,0) scaleX(${this.dir}) rotate(${this.tilt.toFixed(2)}deg)`;
+    this.el.style.transform = `translate3d(${this.x.toFixed(2)}px,${(this.y - this.base).toFixed(2)}px,0) scaleX(${this.dir}) rotate(${this.tilt.toFixed(2)}deg)`;
     this.el.style.visibility = "visible";
   }
 
   /** Adds a flight along a route to the bird's timeline. */
   follow(r: Route, seconds: number, ease: string) {
     if (!this.tl.duration()) Object.assign(this, at(r, 0)); // it starts where its first route starts
+    this.routes.push(r);
     const p = { t: 0 };
     this.tl.to(p, {
       t: 1, duration: seconds, ease,
@@ -224,17 +253,19 @@ class Bird {
   }
 }
 
-/** Kingfishers or dragonflies that cross the garden, hover, and now and then rest on a lotus. At most two at a time. */
-export default function Wildlife({ kind }: { kind: Kind }) {
+/** Kingfishers, dragonflies or songbirds that cross the garden, hover, and now and then rest on a lotus. Two at a time, or one of each look. */
+export default function Wildlife({ kind, front = false }: { kind: Kind; front?: boolean }) {
   const layer = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const K = KINDS[kind], pace = () => rand(K.pace[0], K.pace[1]);
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
     const host = layer.current!;
+    const page = K.follows ? document.body : host; // as tall as the whole invitation
     const birds = new Set<Bird>();
     const waits = new Map<number, gsap.core.Tween>();
-    let lastPerch = "", ready = false, gone = false;
+    const most = Math.max(2, K.looks.length);
+    let lastPerch = "", ready = false, gone = false, moving = false;
 
     const size = (near: boolean) =>
       K.size(innerWidth) * (near ? rand(0.95, 1.2) : rand(0.58, 0.78));
@@ -260,7 +291,7 @@ export default function Wildlife({ kind }: { kind: Kind }) {
       b.tl.kill();
       b.el.remove();
       birds.delete(b);
-      wait(slot, slot ? rand(7, 17) : b.home ? rand(2, 4) : rand(2.5, 7));
+      wait(slot, K.follows ? rand(0.1, 0.9) : slot ? rand(7, 17) : b.home ? rand(2, 4) : rand(2.5, 7));
     };
 
     /** A flight right across the page, sometimes sloping into the next section. */
@@ -274,7 +305,7 @@ export default function Wildlife({ kind }: { kind: Kind }) {
           const t = i / n, x = -F + (W + 2 * F) * t;
           pts.push({ x: dir > 0 ? x : W - x, y: y0 + slope * t + Math.sin(turn + t * 5) * wave });
         }
-        if (pts.some((p) => p.y < F * 0.6 || p.y > host.offsetHeight - F * 0.5)) continue;
+        if (pts.some((p) => p.y < F * 0.6 || p.y > page.offsetHeight - F * 0.5)) continue;
         const mid = chance(K.hovers) ? Math.floor(n / 2) : 0; // where it stops to hover
         if (mid && hits(around(pts[mid], F * 0.62, F * 0.52, F * 0.42), list)) continue;
         const parts = mid ? [pts.slice(0, mid + 1), pts.slice(mid)].map(route) : [route(pts)];
@@ -369,17 +400,18 @@ export default function Wildlife({ kind }: { kind: Kind }) {
 
     function launch(slot: number) {
       const busy = document.querySelector("dialog[open]") || document.activeElement?.matches("input, textarea, select");
-      if (!ready || busy || document.hidden || birds.size >= 2) return wait(slot, 1.5);
+      if (!ready || busy || document.hidden || birds.size >= most) return wait(slot, 1.5);
       const first = size(slot === 0 ? chance(0.75) : chance(0.25));
-      const list = keepClear();
+      const list = moving ? [] : keepClear(); // while the page runs past there are no words to read; settle() tidies up
       const attempt = (px: number, ...plans: ((b: Bird, list: Box[]) => boolean)[]) => {
-        const b = new Bird(host, px, K);
+        const b = new Bird(host, px, K, K.looks[slot % K.looks.length]);
+        if (K.follows) b.base = scrollY;
         if (plans.some((plan) => plan(b, list))) return b;
         b.el.remove();
         return null;
       };
       // The first bird belongs to the home flower whenever that is on screen.
-      const home = slot === 0 ? perches().find((p) => p.home) : undefined;
+      const home = slot === 0 && K.rests ? perches().find((p) => p.home) : undefined;
       const resident = home && attempt(home.home! * 0.215, (b, l) => landing(b, l, true));
       // Little room between the words? A bird further away may still fit.
       const small = Math.max(K.smallest, first * 0.64);
@@ -387,9 +419,10 @@ export default function Wildlife({ kind }: { kind: Kind }) {
         resident ||
         (chance(K.rests) && (attempt(first, landing) ?? attempt(small, landing))) ||
         attempt(first, crossing, visit) ||
-        attempt(small, crossing, visit);
+        attempt(small, crossing, visit) ||
+        (K.follows && attempt(K.smallest * 0.8, crossing, visit));
       if (!b?.landed) lastPerch = ""; // never the same flower twice running
-      if (!b) return wait(slot, rand(1.2, 2.4));
+      if (!b) return wait(slot, K.follows ? rand(0.3, 0.7) : rand(1.2, 2.4));
       b.tl.call(() => remove(b, slot));
       birds.add(b);
       slots.set(b, slot);
@@ -400,13 +433,50 @@ export default function Wildlife({ kind }: { kind: Kind }) {
     const tick = (_: number, ms: number) => {
       const dt = Math.min(ms, 60) / 1000;
       for (const b of birds) {
-        if (b.y < scrollY - innerHeight || b.y > scrollY + innerHeight * 2) { remove(b, slots.get(b)!); continue; } // the guest has scrolled on
+        if (!K.follows && (b.y < scrollY - innerHeight || b.y > scrollY + innerHeight * 2)) { remove(b, slots.get(b)!); continue; } // the guest has scrolled on
         b.draw(dt, b.y > (lastY.get(b) ?? b.y) + 0.15);
         lastY.set(b, b.y);
       }
     };
+    /** The guest has stopped at new words: birds whose way now crosses them turn off to a clear side. */
+    const settle = () => {
+      moving = false;
+      if (!birds.size || document.hidden) return;
+      const list = keepClear(), W = document.documentElement.clientWidth, H = innerHeight;
+      for (const b of birds) {
+        const F = b.size, moved = scrollY - b.base;
+        const here = list.map((w) => ({ l: w.l, r: w.r, t: w.t - moved, b: w.b - moved }));
+        if (b.routes.every((r) => clearOf(r, F, 0, 1, here))) continue;
+        const from = { x: b.x, y: b.y + moved };
+        let away: Route | undefined;
+        for (let k = 0; k < 60 && !away; k++) {
+          const dir = k < 40 ? b.dir : -b.dir, side = dir > 0 ? W + F : -F, y = scrollY + rand(0.04, 0.96) * H;
+          const r = route([from, { x: from.x + (side - from.x) * 0.45, y: from.y + (y - from.y) * 0.75 }, { x: side, y }]);
+          if (clearOf(r, F, 0.3, 1, list)) away = r;
+        }
+        if (!away) { b.tl.timeScale(1.5); continue; } // no clear way: it hurries on
+        const slot = slots.get(b)!;
+        b.tl.kill();
+        b.tl = gsap.timeline();
+        b.routes = [];
+        b.base = scrollY;
+        b.y = from.y;
+        b.follow(away, away.length / (F * pace()), "none");
+        b.tl.call(() => remove(b, slot));
+      }
+    };
+    let still = 0;
+    const scrolled = () => {
+      if (!moving) {
+        moving = true;
+        // whoever is waiting comes in at once, one after the other
+        let next = 0;
+        for (const [slot, w] of waits) if (w.isActive() || w.progress() < 1) wait(slot, 0.02 + 0.35 * next++);
+      }
+      clearTimeout(still); still = window.setTimeout(settle, 180);
+    };
     const clear = () => { for (const b of [...birds]) remove(b, slots.get(b)!); };
-    const begin = () => { wait(0, 0.5); wait(1, rand(6, 11)); };
+    const begin = () => { wait(0, 0.5); wait(1, most > 2 ? rand(2, 4) : rand(6, 11)); if (most > 2) wait(2, rand(5, 8)); };
     const visibility = () => {
       for (const b of birds) b.tl.paused(document.hidden);
       for (const w of waits.values()) w.paused(document.hidden);
@@ -422,8 +492,8 @@ export default function Wildlife({ kind }: { kind: Kind }) {
     let width = innerWidth;
     const resize = () => { if (innerWidth !== width) { width = innerWidth; clear(); } }; // not when a phone's address bar slides
     // The page can change shape (a form error, "thank you"): flights planned for the old shape are dropped.
-    let height = host.offsetHeight;
-    const shape = new ResizeObserver(() => { if (Math.abs(host.offsetHeight - height) > 2) { height = host.offsetHeight; clear(); } });
+    let height = page.offsetHeight;
+    const shape = new ResizeObserver(() => { if (Math.abs(page.offsetHeight - height) > 2) { height = page.offsetHeight; if (!K.follows) clear(); } });
     const load = () => {
       if (ready) return;
       Promise.all(K.files.map((n) => { const i = new Image(); i.src = `/birds/${n}.webp`; return i.decode(); }))
@@ -434,7 +504,8 @@ export default function Wildlife({ kind }: { kind: Kind }) {
     document.addEventListener("visibilitychange", visibility);
     calm.addEventListener("change", motion);
     addEventListener("resize", resize);
-    shape.observe(host);
+    if (K.follows) addEventListener("scroll", scrolled, { passive: true });
+    shape.observe(page);
     motion();
     return () => {
       gone = true;
@@ -442,11 +513,13 @@ export default function Wildlife({ kind }: { kind: Kind }) {
       document.removeEventListener("visibilitychange", visibility);
       calm.removeEventListener("change", motion);
       removeEventListener("resize", resize);
+      removeEventListener("scroll", scrolled);
+      clearTimeout(still);
       shape.disconnect();
       for (const b of birds) { b.tl.kill(); b.el.remove(); }
       for (const w of waits.values()) w.kill();
     };
   }, [kind]);
 
-  return <div ref={layer} className={`kf ${kind}`} aria-hidden="true" />;
+  return <div ref={layer} className={`kf ${kind}${front ? " front" : ""}`} aria-hidden="true" />;
 }

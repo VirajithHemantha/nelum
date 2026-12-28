@@ -18,5 +18,6 @@ Four designs share the same wedding details:
 - **Mirror opening:** `src/intro/` (WebGL scene, ripple simulation, still fallback for reduced motion or no WebGL)
 - **Images:** optimised copies are in `public/lotus`; the source artwork is in `public/1`
 - **Photos:** `public/photos` (listed in `src/wedding.ts`); the full-size originals are in `public/pre`
-- **Kingfishers and dragonflies:** `src/birds/Wildlife.tsx`; dragonflies on `/`, kingfishers on `/1`, `/2` and `/3`
+- **Songs:** `public/music`, one for each design (listed in `src/wedding.ts`); the round button at the bottom left turns the music on and off
+- **Birds and dragonflies:** `src/birds/Wildlife.tsx`; dragonflies on `/`, kingfishers on `/1`, ivory and pink songbirds on `/2`, none on `/3`
 - `_original/` holds the previous design's source files

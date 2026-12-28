@@ -46,6 +46,9 @@ body {
   overscroll-behavior: none;
 }
 
+/* While the opening is loading, the sections under the hero wait their turn (warm.ts) */
+.opening-first :is(main > :not(:first-child), main ~ *) { display: none; }
+
 .site { overflow-x: clip; outline: none; }
 .site section { position: relative; padding: var(--space) var(--gutter); }
 .site h2,
@@ -101,7 +104,8 @@ main:focus-visible, h2:focus-visible { outline: none; }
   left: 50%;
   width: max-content;
   max-width: 100vw;
-  translate: -50%;
+  translate: -50% -50%;
+  text-align: center;
   padding: 1.1rem 2.6rem;
   background: radial-gradient(closest-side, #06211ad9 25%, #06211a8c 65%, transparent);
   font: italic 500 clamp(1.4rem, 6vw, 1.9rem) / 1.2 var(--accent);
@@ -220,6 +224,7 @@ main:focus-visible, h2:focus-visible { outline: none; }
 .story li:nth-child(even) .vine svg { transform: scaleX(-1); }
 .story li:nth-child(even) .vine img { transform: scaleX(-1); translate: -66% -96%; }
 .story li:nth-child(even) .chapter { text-align: right; }
+.chapter { align-self: center; }
 .year { font: 400 2.1rem / 1 var(--display); color: var(--pink); }
 .story h3 { margin: 0.2rem 0 0.4rem; }
 

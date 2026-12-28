@@ -85,6 +85,13 @@ export class Particles {
     }
   }
 
+  /** A pinch of gold dust that falls from a moving point. */
+  trail(x: number, y: number) {
+    const a = Math.random() * Math.PI * 2;
+    const v = 8 + Math.random() * 34;
+    this.bits.push({ ...this.ambient(false), x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v + 14, size: 5 + Math.random() * 11, life: 0.8 + Math.random() * 1.1 });
+  }
+
   draw(dt: number) {
     const { ctx, W, H } = this;
     this.time += dt;

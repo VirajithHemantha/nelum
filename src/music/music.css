@@ -1,0 +1,8 @@
+/* above the openings (50) and the birds */
+.music { position: fixed; left: max(0.8rem, env(safe-area-inset-left)); bottom: max(0.8rem, env(safe-area-inset-bottom)); z-index: 60; width: 2.9rem; height: 2.9rem; display: grid; place-items: center; border-radius: 50%; border: 1px solid #e3bd6a; background: #0c3829d9; color: #ffe7ad; box-shadow: 0 0.2rem 0.8rem #06211a66; cursor: pointer; }
+.music:hover { background: #17553f; }
+.music:focus-visible { outline: 2px solid #ffe7ad; outline-offset: 3px; }
+.music svg { width: 1.45rem; height: 1.45rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.music ellipse { fill: currentColor; }
+.music[data-playing="true"]::after { content: ""; position: absolute; inset: -1px; border-radius: 50%; border: 1px solid #e3bd6a; animation: music-ring 2.6s ease-out infinite; pointer-events: none; }
+@keyframes music-ring { from { transform: scale(1); opacity: 0.8; } to { transform: scale(1.55); opacity: 0; } }

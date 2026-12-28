@@ -7,6 +7,16 @@ body { position: relative; }
 .kf-bird .fly { width: calc(530 * var(--s)); height: calc(499 * var(--s)); left: calc(-268 * var(--s)); top: calc(-301 * var(--s)); background-image: url(/birds/fly.webp); background-size: 600% 100%; }
 .kf-bird .hover { width: calc(634 * var(--s)); height: calc(452 * var(--s)); left: calc(-329 * var(--s)); top: calc(-259 * var(--s)); background-image: url(/birds/hover.webp); background-size: 600% 100%; }
 .kf-bird .rest { width: calc(319 * var(--s)); height: calc(340 * var(--s)); left: calc(-115 * var(--s)); top: calc(-153 * var(--s)); background-image: url(/birds/rest.webp); background-size: 100% 100%; transform-origin: 44% 65%; }
+/* over an opening (50) instead of the page */
+.kf.front { z-index: 51; }
+/* they stay with the guest: the layer is fixed to the screen, so scrolling never leaves them behind */
+.kf.songbird { position: fixed; }
+/* songbirds: twelve wingbeats in a row, and never at rest */
+.kf.songbird :is(.fly, .hover) { width: calc(340 * var(--s)); height: calc(390 * var(--s)); left: calc(-243 * var(--s)); top: calc(-200 * var(--s)); background-size: 1200% 100%; }
+.kf.songbird .ivory i { background-image: url(/birds/s-ivory.webp); }
+.kf.songbird .blush i { background-image: url(/birds/s-blush.webp); }
+.kf.songbird .rose i { background-image: url(/birds/s-rose.webp); }
+.kf.songbird .rest { display: none; }
 .kf.dragonfly .fly { width: calc(449 * var(--s)); height: calc(458 * var(--s)); left: calc(-292 * var(--s)); top: calc(-249 * var(--s)); background-image: url(/birds/d-fly.webp); }
 .kf.dragonfly .hover { width: calc(641 * var(--s)); height: calc(412 * var(--s)); left: calc(-321 * var(--s)); top: calc(-164 * var(--s)); background-image: url(/birds/d-hover.webp); }
 .kf.dragonfly .rest { width: calc(346 * var(--s)); height: calc(358 * var(--s)); left: calc(-262 * var(--s)); top: calc(-180 * var(--s)); background-image: url(/birds/d-rest.webp); transform-origin: 75% 71%; }

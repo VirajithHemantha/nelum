@@ -4,6 +4,7 @@ import { COUPLE_DATE } from "./text";
 import { WEDDING } from "../wedding";
 import { Dragonflies } from "./dragonflies";
 import { Particles } from "./particles";
+import InviteTitle from "../title/InviteTitle";
 
 type Props = { onArrive: () => void; onDone: () => void };
 
@@ -308,7 +309,10 @@ export default function Voyage({ onArrive, onDone }: Props) {
         </div>
       </div>
 
-      <p className="fl-hint">Pull the ribbon to discover our forever.</p>
+      <p className="fl-hint">
+        <InviteTitle />
+        Pull the ribbon to discover our forever.
+      </p>
       <div className="fl-dim" />
 
       <div className="fl-open">

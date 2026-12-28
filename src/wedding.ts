@@ -45,6 +45,14 @@ export const WEDDING = {
     ],
   },
 
+  // One song for each design (files in /public/music)
+  songs: {
+    mirror: "/music/dutu-heena.mp3", // Dutu Heena: Nadun Gimhana & Dilki Uresha
+    floating: "/music/hiru-mal-kiniththak.mp3", // Hiru Mal Kiniththak Dara: Ruwan Hettiarachchi & Umaria Sinhawansa
+    pearl: "/music/aaley-wandanawak.mp3", // Aaley Wandanawak: Dilki Uresha & Nadun Gimhana
+    silk: "/music/mama-pathuwe.mp3", // Mama Pathuwe: Minura Halwathura
+  },
+
   // Monday, 15 March 2027 – 3.45 PM (Sri Lanka time)
   ceremonyDateTimeISO: "2027-03-15T15:45:00+05:30",
   dayName: "Monday",
@@ -75,23 +83,19 @@ export const WEDDING = {
     moments: [
       {
         year: "2023",
-        title: "The First Bud",
-        text: "It began at the gym, with a quiet crush, a mutual friend playing Cupid, and one training session neither of us wanted to end.",
+        title: "First Meet",
       },
       {
         year: "2024–2026",
-        title: "Growing Through the Distance",
-        text: "Miles came between us, yet love kept reaching for the light. Every call and every reunion made our roots stronger.",
+        title: "Long Distance",
       },
       {
         year: "2026",
-        title: "The Question in Bloom",
-        text: "A quiet dinner, a little box, and a moment that needed no words. Our hearts had already answered.",
+        title: "The Proposal",
       },
       {
         year: "2027",
-        title: "Forever in Full Bloom",
-        text: "Now, surrounded by everyone we love, we open the most beautiful petal of all: our life together.",
+        title: "Our Wedding",
       },
     ],
   },
@@ -99,13 +103,13 @@ export const WEDDING = {
   // Used by the Floating Lotus (/1) and Royal Lotus Pearl (/2) designs
   floating: {
     quote: "Two hearts, one gentle current, and a lifetime of blossoms ahead.",
-    // PLACEHOLDERS: an empty time shows as "Time to be confirmed"
+    // SAMPLE times, except the reception: confirm them with the couple. An empty time shows as "Time to be confirmed"
     timeline: [
-      { title: "Arrival of Guests", time: "" as string },
-      { title: "Poruwa Ceremony", time: "" as string },
-      { title: "Ring Exchange", time: "" as string },
+      { title: "Arrival of Guests", time: "3.15 PM" as string },
+      { title: "Poruwa Ceremony", time: "3.45 PM" as string },
+      { title: "Ring Exchange", time: "4.30 PM" as string },
       { title: "Wedding Reception", time: "7.00 PM" as string },
-      { title: "Bride and Groom Departure", time: "" as string },
+      { title: "Bride and Groom Departure", time: "11.00 PM" as string },
     ],
   },
 
@@ -132,9 +136,10 @@ export const WEDDING = {
   rsvp: {
     deadline: "16th January 2027",
     note: "Kindly RSVP (regrets only)",
+    // SAMPLES: put the real numbers here (10 digits, e.g. "0712345678") and they become tap-to-call links
     contacts: [
-      { name: "Roshantha", phone: "0768733536" },
-      { name: "Ashanthi", phone: "0770884889" },
+      { name: "Bride", phone: "07* *** ****" },
+      { name: "Groom", phone: "07* *** ****" },
     ],
   },
 } as const;

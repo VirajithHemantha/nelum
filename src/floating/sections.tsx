@@ -167,7 +167,7 @@ export function RsvpForm({ guest }: { guest: string }) {
   const contacts = (
     <p className="fl-contacts">
       {rsvp.contacts.map((c) => (
-        <a key={c.phone} href={`tel:${c.phone}`}>
+        <a key={c.name} href={/^\d+$/.test(c.phone) ? `tel:${c.phone}` : undefined}>
           {c.name} {c.phone.replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3")}
         </a>
       ))}

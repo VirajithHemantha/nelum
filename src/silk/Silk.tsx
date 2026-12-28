@@ -1,14 +1,14 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import "../floating/floating.css";
 import { Countdown, Gallery, RsvpForm, Timeline, Venues } from "../floating/sections";
 import { COUPLE_DATE } from "../floating/text";
 import Credit from "../Credit";
+import Music from "../music/Music";
+import Petals from "../petals/Petals";
 import { COUPLE, parseGuestSlug, WEDDING } from "../wedding";
 import "./silk.css";
 import SilkIntro from "./SilkIntro";
-
-const Wildlife = lazy(() => import("../birds/Wildlife"));
 
 /** The Royal Lotus Embroidery: design 4, at /3 */
 export default function Silk() {
@@ -92,11 +92,8 @@ export default function Silk() {
         </div>
         <Credit tone="var(--deep)" />
       </div>
-      {!introOn && (
-        <Suspense fallback={null}>
-          <Wildlife kind="kingfisher" />
-        </Suspense>
-      )}
+      {!introOn && <Petals />}
+      <Music src={WEDDING.songs.silk} />
     </>
   );
 }
@@ -104,7 +101,7 @@ export default function Silk() {
 function Hero() {
   return (
     <header className="em-hero">
-      <img className="em-island" src="/silk/island.webp" alt="The bride and groom before their pavilion in a lotus garden" width={1100} height={1100} />
+      <img className="em-island" src="/silk/island.webp" alt="The bride and groom before their pavilion in a lotus garden" width={1100} height={1100} fetchPriority="low" />
       <img className="em-curtain" src="/silk/curtain-l.webp" alt="" />
       <img className="em-curtain right" src="/silk/curtain-r.webp" alt="" />
       <div className="em-title">
@@ -175,7 +172,6 @@ function Story() {
             <img src={`/silk/${MOTIFS[Math.min(i, MOTIFS.length - 1)]}.webp`} alt="" loading="lazy" />
             <p className="em-year">{m.year}</p>
             <h3>{m.title}</h3>
-            <p>{m.text}</p>
             {i < story.moments.length - 1 && (
               <svg viewBox="0 0 200 90" aria-hidden="true">
                 <path d={i % 2 ? "M100 2C100 34 178 20 160 48C146 70 100 54 100 88" : "M100 2C100 34 22 20 40 48C54 70 100 54 100 88"} />

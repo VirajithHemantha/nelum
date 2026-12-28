@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from "react";
 import { frameRect, OPENING } from "./layout";
 import { MirrorScene } from "./scene";
+import InviteTitle from "../title/InviteTitle";
 
 type Phase = "waiting" | "opening" | "leaving";
 
@@ -164,7 +165,8 @@ export default function MirrorIntro({ heroRef, onArrive, onDone }: Props) {
         onClick={(e) => e.detail === 0 && open()}
       />
 
-      <p className="intro-hint" style={{ top: Math.min(f.y + f.h + (view.h - f.y - f.h) * 0.18, view.h - 72) }}>
+      <p className="intro-hint" style={{ top: (f.y + f.h + view.h) / 2 }}>
+        <InviteTitle />
         Swipe to discover our love story.
       </p>
       <button type="button" className="intro-skip" data-skip onClick={leave}>

@@ -5,6 +5,7 @@
   inset: 0;
   z-index: 50;
   overflow: hidden;
+  background: radial-gradient(90% 60% at 50% 42%, #0b5b3b, #053a26 60%, #02150d); /* silk-coloured until the silk is here */
   font-family: "Forum", "Cormorant", Georgia, serif;
   font-synthesis: none;
   color: #fff3d2;
@@ -24,7 +25,9 @@
 .em-hoop > img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .em-hoop > img { filter: drop-shadow(0 0.25rem 0.4rem #02150dcc); }
 .em-sewn {
-  --m: conic-gradient(from 0deg at 50% 49%, #000 0, #000 calc(var(--sewn, 0deg) - 3deg), transparent calc(var(--sewn, 0deg) + 1deg), transparent);
+  /* begins a little left of the top so that the first petal is sewn whole */
+  --m: conic-gradient(from -22deg at 50% 49%, transparent 0, #000 7deg, #000 calc(var(--sewn, 0deg) + 19deg), transparent calc(var(--sewn, 0deg) + 23deg), transparent);
+  opacity: min(1, calc(var(--p, 0) * 9));
   -webkit-mask-image: var(--m);
   mask-image: var(--m);
 }
@@ -33,6 +36,41 @@
 .em-names { position: absolute; inset: 24% 20% 40%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: calc(var(--w) * 0.098); line-height: 0.98; color: #fbe3a2; text-shadow: 0 2px 6px #02150d; }
 .em-names > * { opacity: 0; }
 .em-names i { font: italic 500 0.7em / 0.95 var(--accent); color: #f3a9c1; }
+.em-monogram { position: absolute; left: 24%; top: 25%; width: 52%; height: auto; overflow: visible; filter: drop-shadow(0 2px 3px #02150d); }
+.em-monogram text { font: 400 150px "Forum", "Cormorant", Georgia, serif; text-anchor: middle; }
+.em-monogram .amp { font: italic 500 92px "Cormorant", "Forum", Georgia, serif; }
+.em-outline text { fill: none; stroke: #f3d78e; stroke-width: 1.6; stroke-dasharray: 5 3.4; stroke-linecap: round; opacity: 0.8; }
+.em-fill { --q: calc(var(--p, 0) * 118%); -webkit-mask-image: linear-gradient(100deg, #000 calc(var(--q) - 18%), transparent var(--q)); mask-image: linear-gradient(100deg, #000 calc(var(--q) - 18%), transparent var(--q)); }
+.em-fill text { fill: url(#em-satin); stroke: #f9dc92; stroke-width: 1.4; }
+.em-fill .amp { fill: #f3a9c1; stroke: #fbd3df; }
+.em-grain text, .em-grain .amp { fill: url(#em-stitch); stroke: none; }
+
+/* a slow light crosses the silk, and the edges fall into shade */
+.em-light { position: absolute; inset: 0; overflow: hidden; pointer-events: none; background: radial-gradient(75% 60% at 50% 42%, transparent 45%, #010d08b3); }
+.em-light::before { content: ""; position: absolute; inset: -20% auto -20% 0; width: 60vmax; background: linear-gradient(90deg, transparent, #ffe9a81f 35%, #fff3cf3d 50%, #ffe9a81f 65%, transparent); transform: translateX(-130%) skewX(-18deg); animation: em-sheen 9s ease-in-out 1s infinite; }
+@keyframes em-sheen { 0% { transform: translateX(-130%) skewX(-18deg); } 55%, 100% { transform: translateX(calc(100vw + 60vmax)) skewX(-18deg); } }
+
+/* short phones: the words keep clear of the wreath */
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) {
+  .em-intro .em-hint { bottom: 2.5svh; }
+  .em-intro .em-hoop { top: calc(42% - var(--w) * 0.457); }
+}
+/* embroidered curtains, where the screen has room beside the wreath */
+.em-side { display: none; position: absolute; left: -17svh; top: 0; height: 80%; width: auto; pointer-events: none; filter: drop-shadow(0 0.5rem 1.2rem #010d08); }
+.em-side.right { left: auto; right: -17svh; }
+@media (min-aspect-ratio: 13/10) {
+  .em-side { display: block; }
+}
+
+/* the title is sewn on from left to right, then the gold catches the light now and then */
+.em-intro .invite-title > span { color: transparent; background: linear-gradient(100deg, #f5d384 0 38%, #fffdf0 50%, #f5d384 62% 100%) 100% 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; text-shadow: none; filter: drop-shadow(0 1px 2px #02150d); animation: em-shimmer 6s ease-in-out 2.4s infinite; }
+@keyframes em-shimmer { 0% { background-position: 100% 0; } 45%, 100% { background-position: 0 0; } }
+.em-intro[data-ready="true"] .invite-title { animation: em-sew-on 1.7s ease-in-out 0.5s backwards; }
+@keyframes em-sew-on { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% 0 -20% 0); } }
+.em-intro[data-ready="true"] .em-how { animation: em-rise 1s ease-out 1.7s backwards; }
+@keyframes em-rise { from { opacity: 0; } }
+.em-how { display: block; }
+.em-when { position: absolute; inset-inline: 1rem; bottom: max(15svh, 2rem); text-align: center; font-size: clamp(1.5rem, 6.4vw, 2.3rem); color: #fbe3a2; text-shadow: 0 1px 3px #02150d; pointer-events: none; opacity: 0; }
 .em-needle { position: absolute; left: -25%; top: 0; width: 25%; height: auto; margin-top: -1.25%; transform-origin: 100% 50%; overflow: visible; filter: drop-shadow(0 0 1px #3b2505) drop-shadow(0 0.35rem 0.3rem #02150d) drop-shadow(0 0 0.5rem #fff0bd80); }
 .em-thread path { fill: none; stroke: #a9771f; stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 3px 2px #02150d99); }
 .em-thread path + path { stroke: #ffe08a; stroke-width: 2.2; stroke-dasharray: 3 2.6; filter: none; }
@@ -167,9 +205,9 @@
 .em .fl-sent img { filter: drop-shadow(0 0.3rem 0.4rem #02150dcc); }
 
 /* The curtains close on the monogram */
-.em-end { position: relative; min-height: 100svh; display: grid; place-items: center; overflow: hidden; padding: 5rem 1.5rem; background: linear-gradient(var(--deep), #06301f00 20%), radial-gradient(60% 45% at 50% 45%, #1c6a48, var(--deep)); }
-.em-end .em-curtain { height: 100%; left: calc(min(27vw, 26rem) - 74svh); }
-.em-end .em-curtain.right { left: auto; right: calc(min(27vw, 26rem) - 74svh); }
+.em-end { position: relative; display: grid; place-items: center; overflow: hidden; padding: 2.2rem 1.5rem 2.4rem; background: linear-gradient(var(--deep), #06301f00 20%), radial-gradient(60% 45% at 50% 45%, #1c6a48, var(--deep)); }
+.em-end .em-curtain { height: 100%; left: auto; right: calc(100% - min(24vw, 26rem)); }
+.em-end .em-curtain.right { right: auto; left: calc(100% - min(24vw, 26rem)); }
 .em-end > div { position: relative; }
 .em-initials { --w: min(17rem, 72vw); display: flex; align-items: center; justify-content: center; gap: 0.12em; width: var(--w); height: calc(var(--w) * 0.912); margin: 0 auto 1.4rem; padding-bottom: calc(var(--w) * 0.12); background: url("/silk/pearls.webp") center / 100% 100%; font-size: calc(var(--w) * 0.2); line-height: 1; color: #fbe3a2; }
 .em-initials i { font: italic 500 0.7em / 1 var(--accent); color: var(--pink); }
@@ -192,6 +230,7 @@
   .em-title h1 { font-size: clamp(2.2rem, 5.4vw, 5.6rem); }
   .em-hoop { --w: min(80svh, 60vw, 46rem); top: calc(44% - var(--w) * 0.457); }
   .em-hint { bottom: 1.2svh; width: max-content; }
+  .em-when { bottom: 7svh; }
 }
 @media (prefers-reduced-motion: reduce) {
   .em-intro[data-ready="true"] .em-path::before { animation: none; }

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, typ
 import { Particles } from "../floating/particles";
 import { stage } from "./layout";
 import { PearlScene, type PearlState } from "./scene";
+import InviteTitle from "../title/InviteTitle";
 
 type Props = { heroRef: RefObject<HTMLElement | null>; onArrive: () => void; onDone: () => void };
 
@@ -225,7 +226,10 @@ export default function PearlIntro({ heroRef, onArrive, onDone }: Props) {
 
       {/* Tap, or press Enter, as an alternative to turning the pearl */}
       <button type="button" className="pr-key" style={orb} aria-label="Turn the pearl and open the invitation" onClick={(e) => e.detail === 0 && api.current?.tap()} />
-      <p className="pr-hint">Rotate to discover our forever.</p>
+      <p className="pr-hint">
+        <InviteTitle />
+        Rotate to discover our forever.
+      </p>
       <button type="button" className="pr-skip" onClick={() => api.current?.skip()}>
         Skip intro
       </button>
